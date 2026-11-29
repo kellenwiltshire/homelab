@@ -1,78 +1,47 @@
 # Homelab Infrastructure
 
-This repository contains the configuration and orchestration manifests for a production-grade self-hosted infrastructure. The architecture is built on **Unraid** using **Docker Compose**, emphasizing high availability, automated lifecycle management, and secure remote access via Cloudflare Tunnels.
-
----
+This repository contains the Docker Compose stacks for an Unraid homelab. Each stack has its own directory and can be deployed independently.
 
 ## Architecture Overview
 
-The deployment follows a modular service-oriented architecture, leveraging a custom external bridge network for container isolation and inter-service communication.
-
-* **Host Environment:** Unraid
-* **Orchestration:** Docker Compose
-* **Networking:** Dedicated external bridge (`media-centre-network`)
-* **Security:** Cloudflare Zero Trust (Tunneling), qBittorrent-VPN routing, and PUID/PGID permission mapping.
-
----
+Most services use the external `media-centre-network` bridge. Plex and Cloudflared use host networking, and Immich uses a dedicated bridge. Cloudflared provides remote access through a Cloudflare Tunnel, and qBittorrent uses a PIA WireGuard VPN.
 
 ## Service Inventory
 
-### Content Acquisition & Streaming
-A fully automated pipeline for media management and distribution:
-* **Plex:** Centralized media server for high-bitrate streaming.
-* **Sonarr & Radarr:** Automated PVR for television and cinema, managing metadata and version control.
-* **Seerr:** Discovery and request layer for streamlined content acquisition.
-* **qBittorrent-VPN:** Containerized download client with mandatory VPN kill-switch integration.
+| Stack | Services |
+| --- | --- |
+| [Immich](immich/docker-compose.yaml) | Immich server, machine learning, Valkey, and PostgreSQL |
+| [Maintenance](maintenance/docker-compose.yaml) | Cleanuparr, Houndarr, PlexCache-D, Cloudflared, FlareSolverr, Prowlarr, and Bazarr |
+| [Mealie](mealie/docker-compose.yaml) | Mealie |
+| [Media](media/docker-compose.yaml) | qBittorrent VPN, Seerr, SoulSync, Sonarr, Radarr, Shelfmark, Calibre-Web Automated, Audiobookshelf, and ShelfBridge |
+| [Monitoring](monitoring/docker-compose.yaml) | Homepage and Tautulli |
+| [Plex](plex/docker-compose.yaml) | Plex Media Server |
+| [SISH](sish/docker-compose.yaml) | Development and production form mailers, a form tester, and two PostgreSQL databases |
+| [Subsurface](subsurface/docker-compose.yaml) | Subsurface |
+| [Vaultwarden](vaultwarden/docker-compose.yaml) | Vaultwarden |
 
-### Automation & Maintenance
-Advanced utility services to ensure filesystem integrity and library optimization:
-* **Maintainerr:** Automated retention policies and collection management for media libraries.
-* **Cleanuparr:** Automated disk space reclamation and library pruning.
-
-### Observability & Infrastructure
-Comprehensive monitoring stack for real-time telemetry:
-* **Netdata & Glances:** High-resolution system monitoring providing deep visibility into CPU/IO wait, memory pressure, and network throughput.
-* **Uptime Kuma:** Service-level monitoring with integrated alerting for infrastructure health.
-* **Cloudflared:** Manages the secure tunnel daemon for ingress without traditional port forwarding.
-
-### Miscellaneous
-Other services:
-* **Mealie:** Self-hosted recipe management engine and API-driven meal planning.
-* **Immich:** Self-hosted photo and video backup solution. 
-
----
+The monitoring stack mounts Homepage's dashboard configuration from `/mnt/cache/appdata/homepage`. The repository copies of the dashboard YAML files are in [`homepage/`](homepage/).
 
 ## Configuration & Deployment
 
-### Environment Management
-The stack is driven by  `.env` files in each directory to maintain a strict separation between configuration and secrets. This ensures portability across different environments and prevents sensitive data leaks.
+For a new deployment, copy the stack's `.env.template` to `.env` where a template is provided. Set the host paths, user and group IDs, timezone, and any credentials the stack needs. For an existing deployment, add any new variables from the template to the existing `.env`. Keep credentials in the local `.env` file, which Git ignores.
 
-```bash
-# Global UID/GID mapping for filesystem permissions
-PUID=1000
-PGID=100
-TZ=America/Toronto
-
-# Infrastructure credentials (omitted in VCS)
-CLOUDFLARE_TUNNEL_TOKEN=...
-```
-
----
-
-### Network Initialization
-
-The services rely on a pre-existing external network to facilitate communication between independent containers while maintaining a flat network topology for the media stack:
+If `media-centre-network` is missing on the Unraid host, create it once before starting any stack that uses it.
 
 ```bash
 docker network create media-centre-network
 ```
 
----
+For a command-line deployment, run these commands from the stack directory on Unraid. When deploying over an existing stack, pass its current project name with `docker compose -p` so Compose finds its named volumes.
 
-### Development Standards
+```bash
+docker compose config --quiet
+docker compose up -d
+```
 
-* **Persistence:** All application data is mapped to persistent volumes within the config/ directory to ensure state is maintained across container lifecycle events.
+### Persistent Data
 
-* **Security:** Services are configured to run with specific PUID/PGID mappings to adhere to the principle of least privilege on the host filesystem.
+Most services bind-mount their data from `/mnt/user` or `/mnt/cache`. Immich also uses a named volume for its model cache, and SoulSync uses one for its database.
 
-* **Scalability:** The modular nature of the docker-compose.yml allows for the independent scaling, debugging, or migration of individual service blocks.
+- For Immich, set `UPLOAD_LOCATION`, `THUMB_LOCATION`, `ENCODED_VIDEO_LOCATION`, and `DB_DATA_LOCATION` to the actual Unraid paths before deploying. The template uses subdirectories of `UPLOAD_LOCATION` as examples for thumbnails and encoded video.
+- PlexCache-D runs in the maintenance stack. If migrating from the old standalone stack, stop and remove its container before starting the maintenance service. Its configuration is stored in `/mnt/user/appdata/plexcache`.

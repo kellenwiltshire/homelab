@@ -1,0 +1,29 @@
+networks:
+  media-centre-network:
+    external: true
+    name: media-centre-network
+
+services:
+  vaultwarden:
+    image: vaultwarden/server:latest
+    container_name: vaultwarden
+    restart: unless-stopped
+    labels:
+      net.unraid.docker.icon: "https://raw.githubusercontent.com/dani-garcia/vaultwarden/refs/heads/main/resources/vaultwarden-icon.svg"
+    networks:
+      - media-centre-network
+    environment:
+      DOMAIN: "https://vault.kellenwiltshire.com"
+      SIGNUPS_ALLOWED: "false"
+      INVITATIONS_ALLOWED: "true"
+      SMTP_HOST: "${SMTP_HOST}"
+      SMTP_FROM: "${SMTP_FROM}"
+      SMTP_FROM_NAME: "Vaultwarden"
+      SMTP_SECURITY: "starttls" # Options: starttls, force_tls, off
+      SMTP_PORT: 587 # Common ports: 587 (starttls), 465 (force_tls), 25 (off)
+      SMTP_USERNAME: "${SMTP_USERNAME}"
+      SMTP_PASSWORD: "${SMTP_PASSWORD}"
+    volumes:
+      - /mnt/user/appdata/vw-data/:/data/
+    ports:
+      - '8282:80'

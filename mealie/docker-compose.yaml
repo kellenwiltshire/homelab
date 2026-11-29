@@ -15,9 +15,7 @@ services:
     environment:
       # Static Config
       - ALLOW_SIGNUP=false
-      - BASE_URL={BASE_URL}
       - DEFAULT_GROUP=home
-      - DEFAULT_EMAIL={DEFAULT_EMAIL}
       - DB_ENGINE=sqlite
       - WEB_CONCURRENCY=1
       - MAX_WORKERS=1
@@ -28,6 +26,8 @@ services:
       - HOST_CONTAINERNAME=mealiev1
       - HOST_OS=Unraid
       # Variables Pulled from .env
+      - BASE_URL=${BASE_URL}
+      - DEFAULT_EMAIL=${DEFAULT_EMAIL}
       - PUID=${PUID}
       - PGID=${PGID}
       - TZ=${TZ}

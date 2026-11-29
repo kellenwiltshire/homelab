@@ -29,7 +29,46 @@ services:
       start_period: 30s # Wait 30 seconds before first check
       retries: 3 # Mark unhealthy after 3 consecutive failures
 
-  # IFRASTRUCTURE & DEPENDENCIES
+  houndarr:
+    image: ghcr.io/av1155/houndarr:latest
+    container_name: houndarr
+    restart: unless-stopped
+    networks:
+      - media-centre-network
+    ports:
+      - '8877:8877'
+    volumes:
+      - ${APPDATA_PATH}/houndarr:/data
+    environment:
+      - TZ=${TZ}
+      - PUID=${PUID}
+      - PGID=${PGID}
+    healthcheck:
+      test: ['CMD', 'curl', '-f', 'http://localhost:8877/']
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  plexcache-d:
+    image: ghcr.io/studionirin/plexcache-d:latest
+    container_name: plexcache-d
+    restart: unless-stopped
+    networks:
+      - media-centre-network
+    ports:
+      - '5757:5757'
+    volumes:
+      - /mnt/user/appdata/plexcache:/config
+      - /mnt/cache:/mnt/cache
+      - /mnt/user0:/mnt/user0
+      - /mnt/user:/mnt/user
+    environment:
+      - PUID=99
+      - PGID=100
+      - TZ=America/New_York
+
+  # --- INFRASTRUCTURE & DEPENDENCIES ---
   cloudflared:
     image: cloudflare/cloudflared:latest
     container_name: CloudflaredTunnel
@@ -87,3 +126,22 @@ services:
       timeout: 10s
       retries: 3
       start_period: 40s
+
+  # --- SUBTITLES ---
+
+  bazarr:
+    image: lscr.io/linuxserver/bazarr:latest
+    container_name: bazarr
+    networks:
+      - media-centre-network
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+    volumes:
+      - ${APPDATA_PATH}/bazarr/config:/config
+      - /mnt/user/data/media/movies:/movies # optional
+      - /mnt/user/data/media/tv:/tv # optional
+    ports:
+      - '6767:6767'
+    restart: unless-stopped

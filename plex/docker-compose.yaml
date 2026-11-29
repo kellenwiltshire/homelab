@@ -1,6 +1,8 @@
 services:
   plex:
     image: plexinc/pms-docker:latest
+    labels:
+      net.unraid.docker.icon: "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/plex.png"
     container_name: Plex
     restart: unless-stopped
     network_mode: host

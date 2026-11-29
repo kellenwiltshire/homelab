@@ -1,0 +1,17 @@
+networks:
+  media-centre-network:
+    external: true
+    name: media-centre-network
+
+services:
+  subsurface:
+    image: ghcr.io/kellenwiltshire/subsurface-docker:latest
+    container_name: subsurface
+    restart: always
+    ports:
+      - '6080:6080'
+    volumes:
+      - /mnt/user/appdata/subsurface/data:/data:rw
+      - /mnt/user/appdata/subsurface/config:/home/subsurface:rw
+    networks:
+      - media-centre-network

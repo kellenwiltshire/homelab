@@ -1,0 +1,101 @@
+networks:
+  media-centre-network:
+    external: true
+    name: media-centre-network
+
+services:
+  # --- DEVELOPMENT ---
+  database:
+    container_name: sish-database
+    image: postgres:17
+    networks:
+      - media-centre-network
+    ports:
+      - '${DB_PORT}:5432'
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
+      - POSTGRES_USER=${DB_USERNAME}
+      - POSTGRES_DB=${DB_DATABASE_NAME}
+    volumes:
+      - '/mnt/user/appdata/sish/db:/var/lib/postgresql/data/:rw'
+
+  sish-form-mailer:
+    image: kellenwiltshire/sish-form-mailer:dev
+    container_name: sis-form-mailer-dev
+    ports:
+      - '${PORT}:8080'
+    networks:
+      - media-centre-network
+    depends_on:
+      - database
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - DB_USERNAME=${DB_USERNAME}
+      - DB_DATABASE_NAME=${DB_DATABASE_NAME}
+      - DB_HOST=${DB_HOST}
+      - DB_PORT=${DB_PORT}
+      - SECRET_KEY=${SECRET_KEY}
+      - ADMIN_PASS=${ADMIN_PASS}
+      - INITIAL_ORIGIN=${INITIAL_ORIGIN}
+    restart: unless-stopped
+
+  sish-form-tester:
+    image: kellenwiltshire/sish-form-tester:latest
+    container_name: sis-form-tester
+    environment:
+      NODE_ENV: production
+    ports:
+      - '8088:3000'
+    networks:
+      - media-centre-network
+    restart: unless-stopped
+
+  # --- PRODUCTION ---
+  database-prod:
+    container_name: sish-database-prod
+    image: postgres:17
+    networks:
+      - media-centre-network
+    ports:
+      - '5433:5432'
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
+      - POSTGRES_USER=${DB_USERNAME}
+      - POSTGRES_DB=${DB_DATABASE_NAME}
+    volumes:
+      - '/mnt/user/appdata/sish-prod/db:/var/lib/postgresql/data/:rw'
+
+  sish-form-mailer-prod:
+    image: kellenwiltshire/sish-form-mailer:latest
+    container_name: sish-form-mailer-prod
+    ports:
+      - '8086:8080'
+    networks:
+      - media-centre-network
+    depends_on:
+      - database-prod
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - DB_USERNAME=${DB_USERNAME}
+      - DB_DATABASE_NAME=${DB_DATABASE_NAME}
+      - DB_HOST=sish-database-prod
+      - DB_PORT=5432
+      - SECRET_KEY=${SECRET_KEY}
+      - ADMIN_PASS=${ADMIN_PASS}
+      - INITIAL_ORIGIN=http://192.168.1.234:8086
+      - RECAPTCHA_PROJECT_ID=${RECAPTCHA_PROJECT_ID}
+      - RECAPTCHA_SITE_KEY=${RECAPTCHA_SITE_KEY}
+      - RECAPTCHA_API_KEY=${RECAPTCHA_API_KEY}
+    restart: unless-stopped
