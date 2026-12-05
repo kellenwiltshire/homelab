@@ -5,39 +5,39 @@ networks:
 
 services:
   qbittorrent:
-    image: binhex/arch-qbittorrentvpn:latest
-    container_name: binhex-qbittorrentvpn
+    image: ghcr.io/hotio/qbittorrent:release
+    container_name: qbittorrent
+    hostname: qbittorrent.internal
     restart: unless-stopped
     networks:
-      - media-centre-network
+      media-centre-network:
+        aliases:
+          - binhex-qbittorrentvpn
     ports:
       - '8080:8080'
-      - '8118:8118'
-      - '9118:9118'
-      - '58946:58946'
-      - '58946:58946/udp'
-    privileged: true
+    cap_add:
+      - NET_ADMIN
     sysctls:
       - net.ipv4.conf.all.src_valid_mark=1
+      - net.ipv6.conf.all.disable_ipv6=1
     environment:
-      - VPN_ENABLED=yes
-      - VPN_PROV=pia
-      - VPN_CLIENT=wireguard
-      - VPN_USER=${VPN_USER}
-      - VPN_PASS=${VPN_PASS}
-      - VPN_REMOTE_SERVER=ca-toronto.pvt.site
-      - STRICT_PORT_FORWARD=yes
-      - LAN_NETWORK=${LAN_NETWORK}
-      - NAME_SERVERS=84.200.69.80,37.235.1.174,1.1.1.1,37.235.1.177,84.200.70.40,1.0.0.1
       - PUID=${PUID}
       - PGID=${PGID}
       - TZ=${TZ}
       - UMASK=000
+      - WEBUI_PORTS=8080/tcp
+      - VPN_ENABLED=true
+      - VPN_CONF=wg0
+      - VPN_PROVIDER=pia
+      - VPN_PIA_USER=${VPN_USER:?Set VPN_USER in media/.env}
+      - VPN_PIA_PASS=${VPN_PASS:?Set VPN_PASS in media/.env}
+      - VPN_PIA_PREFERRED_REGION=${VPN_PIA_PREFERRED_REGION:-ca_toronto}
+      - VPN_LAN_NETWORK=${LAN_NETWORK:?Set LAN_NETWORK in media/.env}
+      - VPN_LAN_LEAK_ENABLED=false
+      - VPN_AUTO_PORT_FORWARD=true
     volumes:
-      - /mnt/cache/appdata/binhex-qbittorrentvpn:/config
+      - /mnt/cache/appdata/binhex-qbittorrentvpn/qBittorrent:/config
       - /mnt/user/data/torrents:/data
-    security_opt:
-      - label:disable
 
   seerr:
     image: ghcr.io/seerr-team/seerr:latest
@@ -108,7 +108,7 @@ services:
       - media-centre-network
 
   sonarr:
-    image: binhex/arch-sonarr:latest
+    image: lscr.io/linuxserver/sonarr:latest
     container_name: Sonarr
     labels:
       net.unraid.docker.icon: 'https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/sonarr.png'
@@ -126,13 +126,15 @@ services:
       - /mnt/user/data:/data
 
   radarr:
-    image: binhex/arch-radarr:latest
-    container_name: binhex-radarr
+    image: lscr.io/linuxserver/radarr:latest
+    container_name: Radarr
     labels:
       net.unraid.docker.icon: 'https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/radarr.png'
     restart: always
     networks:
-      - media-centre-network
+      media-centre-network:
+        aliases:
+          - binhex-radarr
     ports:
       - '7878:7878'
     environment:

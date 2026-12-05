@@ -77,7 +77,7 @@
     - Radarr:
         icon: radarr.png
         href: http://192.168.1.234:7878
-        container: binhex-radarr
+        container: Radarr
         widget:
           type: radarr
           url: http://192.168.1.234:7878
@@ -89,7 +89,7 @@
     - qBittorrent:
         icon: qbittorrent.png
         href: http://192.168.1.234:8080
-        container: binhex-qbittorrentvpn
+        container: qbittorrent
         widget:
           type: qbittorrent
           url: http://192.168.1.234:8080
