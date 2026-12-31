@@ -43,5 +43,5 @@ docker compose up -d
 
 Most services bind-mount their data from `/mnt/user` or `/mnt/cache`. Immich also uses a named volume for its model cache, and SoulSync uses one for its database.
 
-- For Immich, set `UPLOAD_LOCATION`, `THUMB_LOCATION`, `ENCODED_VIDEO_LOCATION`, and `DB_DATA_LOCATION` to the actual Unraid paths before deploying. The template uses subdirectories of `UPLOAD_LOCATION` as examples for thumbnails and encoded video.
+- For Immich, verify `UPLOAD_LOCATION`, `THUMB_LOCATION`, `ENCODED_VIDEO_LOCATION`, `CACHE_LOCATION`, and `DB_DATA_LOCATION` before deploying. The template places generated media and the server cache on the `photo-cache` share. For an existing PostgreSQL 14 database, follow the [Immich migration guide](https://immich.app/blog/v4-migration) and use the `-upgrade` image before deploying the permanent PostgreSQL 19 image.
 - PlexCache-D runs in the maintenance stack. If migrating from the old standalone stack, stop and remove its container before starting the maintenance service. Its configuration is stored in `/mnt/user/appdata/plexcache`.
