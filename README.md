@@ -13,7 +13,7 @@ Most services use the external `media-centre-network` bridge. Plex and Cloudflar
 | [Immich](immich/docker-compose.yaml) | Immich server, machine learning, Valkey, and PostgreSQL |
 | [Maintenance](maintenance/docker-compose.yaml) | Cleanuparr, Houndarr, PlexCache-D, Cloudflared, FlareSolverr, Prowlarr, and Bazarr |
 | [Mealie](mealie/docker-compose.yaml) | Mealie |
-| [Media](media/docker-compose.yaml) | qBittorrent VPN, Seerr, SoulSync, Sonarr, Radarr, Shelfmark, Calibre-Web Automated, Audiobookshelf, and ShelfBridge |
+| [Media](media/docker-compose.yaml) | qBittorrent VPN, Seerr, Sonarr, Radarr, Shelfmark, Calibre-Web Automated, Audiobookshelf, and ShelfBridge |
 | [Monitoring](monitoring/docker-compose.yaml) | Homepage and Tautulli |
 | [Plex](plex/docker-compose.yaml) | Plex Media Server |
 | [SISH](sish/docker-compose.yaml) | Development and production form mailers, a form tester, and two PostgreSQL databases |
@@ -41,7 +41,7 @@ docker compose up -d
 
 ### Persistent Data
 
-Most services bind-mount their data from `/mnt/user` or `/mnt/cache`. Immich also uses a named volume for its model cache, and SoulSync uses one for its database.
+Most services bind-mount their data from `/mnt/user` or `/mnt/cache`. Immich also uses a named volume for its model cache.
 
 - For Immich, set `UPLOAD_LOCATION`, `THUMB_LOCATION`, `ENCODED_VIDEO_LOCATION`, and `DB_DATA_LOCATION` to the actual Unraid paths before deploying. The template uses subdirectories of `UPLOAD_LOCATION` as examples for thumbnails and encoded video.
 - PlexCache-D runs in the maintenance stack. If migrating from the old standalone stack, stop and remove its container before starting the maintenance service. Its configuration is stored in `/mnt/user/appdata/plexcache`.
