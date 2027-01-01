@@ -59,54 +59,6 @@ services:
       - /mnt/user/appdata/seerr:/app/config:rw
       - /mnt/user/appdata/seerr/logs:/app/config/logs:rw
 
-  soulsync:
-    image: boulderbadgedad/soulsync:latest
-    container_name: soulsync
-    restart: unless-stopped
-    labels:
-      net.unraid.docker.icon: 'https://raw.githubusercontent.com/dani-garcia/vaultwarden/refs/heads/main/resources/vaultwarden-icon.svg'
-    environment:
-      PUID: ${PUID}
-      PGID: ${PGID}
-      UMASK: '022'
-      TZ: America/Toronto
-      PYTHONPATH: /app
-      SOULSYNC_CONFIG_PATH: /app/config/config.json
-      SOULSYNC_SPOTIFY_CALLBACK_PORT: 8888
-      SOULSYNC_TIDAL_CALLBACK_PORT: 8889
-    ports:
-      - '8008:8008'
-      - '8888:8888'
-      - '8889:8889'
-    volumes:
-      # Application configuration
-      - /mnt/user/appdata/soulsync/config:/app/config
-      - /mnt/user/appdata/soulsync/logs:/app/logs
-      - /mnt/user/appdata/soulsync/Staging:/app/Staging
-      - /mnt/user/appdata/soulsync/MusicVideos:/app/MusicVideos
-      - /mnt/user/appdata/soulsync/scripts:/app/scripts
-      # Existing shared media directory
-      - /mnt/user/data/media:/data:rw
-      - /mnt/user/data/torrents/:/downloads:rw
-      # Persistent database
-      - soulsync_database:/app/data
-    extra_hosts:
-      - 'host.docker.internal:host-gateway'
-    healthcheck:
-      test:
-        - CMD
-        - curl
-        - -f
-        - --max-time
-        - '5'
-        - http://localhost:8008/api/startup-status
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 60s
-    networks:
-      - media-centre-network
-
   sonarr:
     image: lscr.io/linuxserver/sonarr:latest
     container_name: Sonarr
@@ -247,6 +199,3 @@ services:
       net.unraid.docker.icon: 'https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/audiobookshelf.png'
     networks:
       - media-centre-network
-
-volumes:
-  soulsync_database:
