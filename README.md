@@ -6,6 +6,38 @@ This repository contains the Docker Compose stacks for an Unraid homelab. Each s
 
 Most services use the external `media-centre-network` bridge. Plex and Cloudflared use host networking, and Immich uses a dedicated bridge. Cloudflared provides remote access through a Cloudflare Tunnel, and qBittorrent uses a PIA WireGuard VPN.
 
+The outlined sections group containers by network. Arrows show selected connections and storage mounts. Cloudflared’s individual routes are configured outside these stacks.
+
+```mermaid
+flowchart LR
+    tunnel["Cloudflare Tunnel"] --- cloud
+    subgraph hostnet["Unraid host network"]
+        cloud["Cloudflared"]
+        plex["Plex"]
+    end
+    subgraph shared["External bridge · media-centre-network"]
+        qb["qBittorrent"]
+        organizers["Sonarr and Radarr"]
+        books["Shelfmark, Calibre-Web Automated<br/>and Audiobookshelf"]
+        apps["Seerr and ShelfBridge<br/>Maintenance and monitoring<br/>Mealie, SISH, Subsurface<br/>and Vaultwarden"]
+    end
+    qb -->|WireGuard| vpn["PIA"]
+    qb --> downloads["/mnt/user/data/torrents"]
+    organizers --> downloads
+    organizers --> library["/mnt/user/data/media"]
+    books --> library
+    plex --> library
+
+    subgraph photos["Dedicated bridge · Immich"]
+        server["Immich server"] --> db["PostgreSQL 19"]
+        server --> kv["Valkey"]
+        server --> ml["Machine learning"]
+    end
+    server --> files["Photo library, thumbnails,<br/>encoded video and server cache"]
+    db --> pgdata["Database directory"]
+    ml --> models["Model cache volume"]
+```
+
 ## Service Inventory
 
 | Stack | Services |
